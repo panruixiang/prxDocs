@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // 相对 schema.prisma 所在目录，落盘到 apps/server/data/
+  url      = "file:../data/prxdocs.db"
+}
+
+/// 笔记索引：Markdown 文件是唯一数据源，此表只是可重建的派生缓存
+model Note {
+  id        String   @id // 相对仓库根目录的路径，如 notes/tech/xxx.md
+  title     String
+  date      String // YYYY-MM-DD
+  status    String   @default("inbox")
+  category  String
+  source    String   @default("")
+  summary   String   @default("")
+  wordCount Int      @default(0)
+  content   String   @default("") // 去掉 frontmatter 的正文，用于搜索
+  mtime     Float    @default(0)
+  size      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tags      NoteTag[]
+
+  @@index([date])
+  @@index([category])
+  @@index([status])
+}
+
+model Tag {
+  id    Int       @id @default(autoincrement())
+  name  String    @unique
+  notes NoteTag[]
+}
+
+model NoteTag {
+  noteId String
+  tagId  Int
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@index([tagId])
+}

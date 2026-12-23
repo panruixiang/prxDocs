@@ -18,3 +18,8 @@ desktop.ini
 # 自定义忽略文件
 .trae/tasks
 .trae/documents
+
+# 依赖与构建产物
+node_modules/
+apps/server/data/
+apps/web/dist/
